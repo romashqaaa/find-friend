@@ -1,0 +1,92 @@
+{% extends 'shelter/base.html' %}
+{% block title %}{{ pet.name }} — Найди друга{% endblock %}
+{% block content %}
+<section class="band band--compact">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Навигация">
+            <a href="{% url 'home' %}">Главная</a>
+            <span>/</span>
+            <a href="{% url 'pet_list' %}">Питомцы</a>
+            <span>/</span>
+            <span>{{ pet.name }}</span>
+        </nav>
+
+        <div class="dossier">
+            <div class="dossier__media">
+                {% if pet.photo %}
+                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}">
+                {% else %}
+                    {% include 'shelter/partials/pet_placeholder.html' with species=pet.species label=pet.name %}
+                {% endif %}
+            </div>
+
+            <div class="dossier__info">
+                <div class="dossier__top">
+                    <span class="status status--{{ pet.status }}">{{ pet.get_status_display }}</span>
+                    <span class="pet-card__index">Карточка № {{ pet.pk|stringformat:"02d" }}</span>
+                </div>
+
+                <h1 class="dossier__name">{{ pet.name }}</h1>
+
+                <dl class="specs">
+                    <div class="specs__row">
+                        <dt>Вид</dt>
+                        <dd>{{ pet.get_species_display }}</dd>
+                    </div>
+                    <div class="specs__row">
+                        <dt>Возраст</dt>
+                        <dd>{{ pet.age }}</dd>
+                    </div>
+                    <div class="specs__row">
+                        <dt>Характер</dt>
+                        <dd>{{ pet.character }}</dd>
+                    </div>
+                </dl>
+
+                <div class="dossier__story">
+                    <h2>О питомце</h2>
+                    {{ pet.description|linebreaks }}
+                </div>
+
+                <div class="dossier__actions">
+                    {% if pet.status == 'looking' %}
+                        <a href="{% url 'adopt_pet' pet.pk %}" class="btn btn--forest">Хочу забрать {{ pet.name }}</a>
+                    {% elif pet.status == 'treatment' %}
+                        <a href="{% url 'donate' %}" class="btn btn--clay">Помочь на лечение</a>
+                    {% endif %}
+                    <a href="{% url 'pet_list' %}" class="btn btn--outline">Вернуться в каталог</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if other_pets %}
+<section class="band band--bordered">
+    <div class="container">
+        <div class="section-head">
+            <h2 class="section-title">Другие подопечные</h2>
+            <a href="{% url 'pet_list' %}" class="link-underlined">Весь каталог →</a>
+        </div>
+        <div class="pet-grid">
+            {% for item in other_pets %}
+                <article class="pet-card">
+                    <a href="{% url 'pet_detail' item.pk %}" class="pet-card__media">
+                        {% if item.photo %}
+                            <img src="{{ item.photo.url }}" alt="{{ item.name }}">
+                        {% else %}
+                            {% include 'shelter/partials/pet_placeholder.html' with species=item.species label=item.get_species_display %}
+                        {% endif %}
+                    </a>
+                    <div class="pet-card__body">
+                        <h3 class="pet-card__name"><a href="{% url 'pet_detail' item.pk %}">{{ item.name }}</a></h3>
+                        <p class="pet-card__meta">{{ item.get_species_display }} · {{ item.age }}</p>
+                        <a href="{% url 'pet_detail' item.pk %}" class="pet-card__link">Открыть анкету</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

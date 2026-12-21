@@ -1,0 +1,40 @@
+{% extends 'shelter/base.html' %}
+{% block title %}Журнал приюта — Найди друга{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Заметки и советы</p>
+        <h1 class="page-title">Журнал приюта</h1>
+    </div>
+</section>
+
+<section class="band band--compact">
+    <div class="container">
+        <div class="journal-list">
+            {% for post in posts %}
+                <article class="journal-item">
+                    <a href="{% url 'blog_detail' post.slug %}" class="journal-item__media">
+                        {% if post.cover %}
+                            <img src="{{ post.cover.url }}" alt="{{ post.title }}">
+                        {% else %}
+                            {% include 'shelter/partials/pet_placeholder.html' with species='default' label=post.created_at|date:"d.m.Y" %}
+                        {% endif %}
+                    </a>
+                    <div class="journal-item__body">
+                        <time class="journal-item__date">{{ post.created_at|date:"d E Y" }}</time>
+                        <h2 class="journal-item__title">
+                            <a href="{% url 'blog_detail' post.slug %}">{{ post.title }}</a>
+                        </h2>
+                        <p class="journal-item__excerpt">{{ post.content|truncatewords:32 }}</p>
+                        <a href="{% url 'blog_detail' post.slug %}" class="link-underlined">Читать материал →</a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-box">
+                    <p>Материалы журнала скоро появятся.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

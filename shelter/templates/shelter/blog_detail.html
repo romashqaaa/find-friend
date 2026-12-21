@@ -1,0 +1,32 @@
+{% extends 'shelter/base.html' %}
+{% block title %}{{ post.title }} — Журнал{% endblock %}
+{% block content %}
+<article class="article-page">
+    <div class="container container--narrow">
+        <nav class="breadcrumbs" aria-label="Навигация">
+            <a href="{% url 'home' %}">Главная</a>
+            <span>/</span>
+            <a href="{% url 'blog_list' %}">Журнал</a>
+        </nav>
+
+        <header class="article-page__head">
+            <time class="journal-item__date">{{ post.created_at|date:"d E Y" }}</time>
+            <h1 class="article-page__title">{{ post.title }}</h1>
+        </header>
+
+        {% if post.cover %}
+            <figure class="article-page__cover">
+                <img src="{{ post.cover.url }}" alt="{{ post.title }}">
+            </figure>
+        {% endif %}
+
+        <div class="article-page__content">
+            {{ post.content|linebreaks }}
+        </div>
+
+        <footer class="article-page__foot">
+            <a href="{% url 'blog_list' %}" class="btn btn--outline">← Все статьи журнала</a>
+        </footer>
+    </div>
+</article>
+{% endblock %}

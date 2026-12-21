@@ -1,0 +1,74 @@
+{% extends 'shelter/base.html' %}
+{% block title %}Каталог питомцев — Найди друга{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Подопечные приюта</p>
+        <div class="page-head__row">
+            <h1 class="page-title">Каталог животных</h1>
+            <p class="page-count">Найдено: <strong>{{ total_count }}</strong></p>
+        </div>
+
+        <form method="get" class="filter-bar">
+            <div class="filter-bar__group">
+                <label for="id_species">Вид животного</label>
+                <select id="id_species" name="species">
+                    <option value="">Кошки и собаки</option>
+                    <option value="dog" {% if current_species == 'dog' %}selected{% endif %}>Только собаки</option>
+                    <option value="cat" {% if current_species == 'cat' %}selected{% endif %}>Только кошки</option>
+                </select>
+            </div>
+            <div class="filter-bar__group">
+                <label for="id_status">Статус</label>
+                <select id="id_status" name="status">
+                    <option value="">Все статусы</option>
+                    <option value="looking" {% if current_status == 'looking' %}selected{% endif %}>Ищет дом</option>
+                    <option value="treatment" {% if current_status == 'treatment' %}selected{% endif %}>На лечении</option>
+                    <option value="adopted" {% if current_status == 'adopted' %}selected{% endif %}>Усыновлён</option>
+                </select>
+            </div>
+            <div class="filter-bar__actions">
+                <button type="submit" class="btn btn--forest">Показать</button>
+                {% if current_species or current_status %}
+                    <a href="{% url 'pet_list' %}" class="btn btn--ghost">Сбросить</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="band band--compact">
+    <div class="container">
+        <div class="pet-grid">
+            {% for pet in pets %}
+                <article class="pet-card">
+                    <a href="{% url 'pet_detail' pet.pk %}" class="pet-card__media">
+                        {% if pet.photo %}
+                            <img src="{{ pet.photo.url }}" alt="{{ pet.name }}">
+                        {% else %}
+                            {% include 'shelter/partials/pet_placeholder.html' with species=pet.species label=pet.get_species_display %}
+                        {% endif %}
+                    </a>
+                    <div class="pet-card__body">
+                        <div class="pet-card__top">
+                            <span class="status status--{{ pet.status }}">{{ pet.get_status_display }}</span>
+                            <span class="pet-card__index">№ {{ pet.pk|stringformat:"02d" }}</span>
+                        </div>
+                        <h2 class="pet-card__name">
+                            <a href="{% url 'pet_detail' pet.pk %}">{{ pet.name }}</a>
+                        </h2>
+                        <p class="pet-card__meta">{{ pet.get_species_display }} · {{ pet.age }}</p>
+                        <p class="pet-card__trait">{{ pet.character }}</p>
+                        <a href="{% url 'pet_detail' pet.pk %}" class="pet-card__link">Открыть анкету</a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-box">
+                    <p>По заданным фильтрам подопечных не нашлось.</p>
+                    <a href="{% url 'pet_list' %}" class="link-underlined">Показать всех животных</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

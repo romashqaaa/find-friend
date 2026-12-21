@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Найди друга — Дом для бездомных животных{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'shelter/css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a href="{% url 'home' %}" class="brand" aria-label="Приют Найди друга">
+            <svg class="brand__mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="34" height="34" rx="17" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 22.5C12 18.8 14.7 16 18 16C21.3 16 24 18.8 24 22.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="13.5" cy="12.5" r="1.75" fill="currentColor"/>
+                <circle cx="18" cy="10.5" r="1.75" fill="currentColor"/>
+                <circle cx="22.5" cy="12.5" r="1.75" fill="currentColor"/>
+            </svg>
+            <span class="brand__text">
+                <span class="brand__name">Найди друга</span>
+                <span class="brand__sub">приют для животных</span>
+            </span>
+        </a>
+
+        <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" data-nav-toggle>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="site-nav" data-nav>
+            {% with current=request.resolver_match.url_name %}
+                <a href="{% url 'home' %}" class="site-nav__link {% if current == 'home' %}is-active{% endif %}">Главная</a>
+                <a href="{% url 'pet_list' %}" class="site-nav__link {% if current == 'pet_list' or current == 'pet_detail' %}is-active{% endif %}">Питомцы</a>
+                <a href="{% url 'adopt_general' %}" class="site-nav__link {% if current == 'adopt_general' or current == 'adopt_pet' %}is-active{% endif %}">Хочу забрать</a>
+                <a href="{% url 'blog_list' %}" class="site-nav__link {% if current == 'blog_list' or current == 'blog_detail' %}is-active{% endif %}">Журнал</a>
+                <a href="{% url 'donate' %}" class="btn btn--forest btn--sm">Поддержать</a>
+            {% endwith %}
+        </nav>
+    </div>
+</header>
+
+<main class="site-main">
+    {% if messages %}
+        <div class="container">
+            <div class="notice-stack">
+                {% for message in messages %}
+                    <div class="notice" role="status">{{ message }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container site-footer__grid">
+        <div class="site-footer__brand">
+            <p class="site-footer__title">Найди друга</p>
+            <p class="site-footer__desc">Независимый приют и центр социализации бездомных кошек и собак. Помогаем животным обрести дом, а людям — верного спутника.</p>
+        </div>
+        <div class="site-footer__col">
+            <p class="site-footer__heading">Разделы</p>
+            <ul>
+                <li><a href="{% url 'pet_list' %}">Каталог питомцев</a></li>
+                <li><a href="{% url 'adopt_general' %}">Анкета опекуна</a></li>
+                <li><a href="{% url 'donate' %}">Финансовая помощь</a></li>
+                <li><a href="{% url 'blog_list' %}">Журнал приюта</a></li>
+            </ul>
+        </div>
+        <div class="site-footer__col">
+            <p class="site-footer__heading">Управление</p>
+            <ul>
+                <li><a href="/admin/">Панель администратора</a></li>
+                <li><a href="{% url 'donate' %}#reports">Прозрачность и отчёты</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="container site-footer__bottom">
+        <span>© 2026 Приют «Найди друга»</span>
+        <span>Ежедневно с 10:00 до 19:00</span>
+    </div>
+</footer>
+
+<script src="{% static 'shelter/js/main.js' %}"></script>
+</body>
+</html>

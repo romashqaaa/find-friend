@@ -1,0 +1,155 @@
+{% extends 'shelter/base.html' %}
+{% block content %}
+<section class="hero">
+    <div class="container hero__grid">
+        <div class="hero__content">
+            <p class="eyebrow">Приют и центр адаптации</p>
+            <h1 class="hero__title">Место, где <em>ожидание</em> заканчивается домом</h1>
+            <p class="hero__lead">
+                Мы забираем животных с улицы, лечим, помогаем снова доверять людям и подбираем семью, в которой им будет спокойно.
+            </p>
+            <div class="hero__actions">
+                <a href="{% url 'pet_list' %}" class="btn btn--forest">Смотреть анкеты</a>
+                <a href="{% url 'adopt_general' %}" class="btn btn--outline">Заполнить заявку</a>
+            </div>
+
+            <div class="hero-metrics">
+                <div class="hero-metrics__item">
+                    <span class="hero-metrics__num">{{ adopted_count }}</span>
+                    <span class="hero-metrics__label">уже дома</span>
+                </div>
+                <div class="hero-metrics__item">
+                    <span class="hero-metrics__num">{{ looking_count }}</span>
+                    <span class="hero-metrics__label">ищут семью</span>
+                </div>
+                <div class="hero-metrics__item">
+                    <span class="hero-metrics__num">{{ treatment_count }}</span>
+                    <span class="hero-metrics__label">на лечении</span>
+                </div>
+            </div>
+        </div>
+
+        <aside class="hero__feature">
+            {% if spotlight_pet %}
+                <a href="{% url 'pet_detail' spotlight_pet.pk %}" class="spotlight-card">
+                    <div class="spotlight-card__media">
+                        {% if spotlight_pet.photo %}
+                            <img src="{{ spotlight_pet.photo.url }}" alt="{{ spotlight_pet.name }}">
+                        {% else %}
+                            {% include 'shelter/partials/pet_placeholder.html' with species=spotlight_pet.species label=spotlight_pet.name %}
+                        {% endif %}
+                        <span class="tag tag--floating">Ищет дом сейчас</span>
+                    </div>
+                    <div class="spotlight-card__meta">
+                        <div>
+                            <p class="spotlight-card__kicker">{{ spotlight_pet.get_species_display }} · {{ spotlight_pet.age }}</p>
+                            <h2 class="spotlight-card__name">{{ spotlight_pet.name }}</h2>
+                        </div>
+                        <span class="arrow-circle" aria-hidden="true">→</span>
+                    </div>
+                    <p class="spotlight-card__desc">{{ spotlight_pet.character }}</p>
+                </a>
+            {% else %}
+                <div class="spotlight-card spotlight-card--empty">
+                    <div class="spotlight-card__media">
+                        {% include 'shelter/partials/pet_placeholder.html' with species='default' label='Приют «Найди друга»' %}
+                    </div>
+                    <p class="spotlight-card__desc">Добавьте первого подопечного в админ-панели или запустите <code>python manage.py seed_shelter</code>.</p>
+                </div>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+
+<section class="band band--bordered">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Каталог</p>
+                <h2 class="section-title">Подопечные, которые ждут знакомства</h2>
+            </div>
+            <a href="{% url 'pet_list' %}" class="link-underlined">Все питомцы →</a>
+        </div>
+
+        <div class="pet-grid">
+            {% for pet in featured_pets %}
+                <article class="pet-card">
+                    <a href="{% url 'pet_detail' pet.pk %}" class="pet-card__media">
+                        {% if pet.photo %}
+                            <img src="{{ pet.photo.url }}" alt="{{ pet.name }}">
+                        {% else %}
+                            {% include 'shelter/partials/pet_placeholder.html' with species=pet.species label=pet.get_species_display %}
+                        {% endif %}
+                    </a>
+                    <div class="pet-card__body">
+                        <div class="pet-card__top">
+                            <span class="status status--{{ pet.status }}">{{ pet.get_status_display }}</span>
+                            <span class="pet-card__index">№ {{ pet.pk|stringformat:"02d" }}</span>
+                        </div>
+                        <h3 class="pet-card__name">
+                            <a href="{% url 'pet_detail' pet.pk %}">{{ pet.name }}</a>
+                        </h3>
+                        <p class="pet-card__meta">{{ pet.get_species_display }} · {{ pet.age }}</p>
+                        <p class="pet-card__trait">{{ pet.character }}</p>
+                        <a href="{% url 'pet_detail' pet.pk %}" class="pet-card__link">Открыть анкету</a>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="empty-note">Карточки питомцев появятся здесь после добавления в админке.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="band band--dark">
+    <div class="container">
+        <div class="section-head section-head--light">
+            <div>
+                <p class="eyebrow eyebrow--light">Хроника</p>
+                <h2 class="section-title">Истории спасения</h2>
+            </div>
+            <span class="section-note">Реальные судьбы наших подопечных</span>
+        </div>
+
+        <div class="stories-layout">
+            {% for story in stories %}
+                <article class="story-card {% if forloop.first %}story-card--lead{% endif %}">
+                    <div class="story-card__media">
+                        {% if story.photo %}
+                            <img src="{{ story.photo.url }}" alt="{{ story.title }}">
+                        {% else %}
+                            {% include 'shelter/partials/pet_placeholder.html' with species=story.pet.species|default:'default' label=story.date_rescued|date:"Y" %}
+                        {% endif %}
+                    </div>
+                    <div class="story-card__body">
+                        <time class="story-card__date">{{ story.date_rescued|date:"d E Y" }}</time>
+                        <h3 class="story-card__title">{{ story.title }}</h3>
+                        <p class="story-card__text">{{ story.summary }}</p>
+                        {% if story.pet %}
+                            <a href="{% url 'pet_detail' story.pet.pk %}" class="link-underlined link-underlined--light">Анкета: {{ story.pet.name }} →</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <p class="empty-note">Истории спасения скоро появятся.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="band">
+    <div class="container">
+        <div class="cta-strip">
+            <div class="cta-strip__text">
+                <p class="eyebrow">Участие</p>
+                <h2 class="section-title">Не готовы забрать домой? Можно помочь иначе.</h2>
+                <p>Любая сумма идёт на корм, вакцинацию и лечение. Мы открыто публикуем все поступления и расходы приюта.</p>
+            </div>
+            <div class="cta-strip__actions">
+                <a href="{% url 'donate' %}" class="btn btn--clay">Перевести пожертвование</a>
+                <a href="{% url 'blog_list' %}" class="btn btn--outline">Читать журнал</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'shelter/base.html' %}
+{% block title %}Поддержать приют — Найди друга{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Финансовая прозрачность</p>
+        <h1 class="page-title">Поддержать приют</h1>
+    </div>
+</section>
+
+<section class="band band--compact" id="reports">
+    <div class="container">
+        <div class="ledger-strip">
+            <div class="ledger-strip__item">
+                <span class="ledger-strip__label">Собрано пожертвований</span>
+                <strong class="ledger-strip__value">{{ total_donations|floatformat:0 }} ₽</strong>
+            </div>
+            <div class="ledger-strip__item">
+                <span class="ledger-strip__label">Направлено на животных</span>
+                <strong class="ledger-strip__value">{{ total_expenses|floatformat:0 }} ₽</strong>
+            </div>
+            <div class="ledger-strip__item ledger-strip__item--accent">
+                <span class="ledger-strip__label">Текущий баланс фонда</span>
+                <strong class="ledger-strip__value">{{ balance|floatformat:0 }} ₽</strong>
+            </div>
+        </div>
+
+        <div class="split-form">
+            <form method="post" class="editorial-form">
+                {% csrf_token %}
+                <div class="preset-row" aria-label="Быстрый выбор суммы">
+                    <button type="button" class="preset-btn" data-amount="300">300 ₽</button>
+                    <button type="button" class="preset-btn" data-amount="500">500 ₽</button>
+                    <button type="button" class="preset-btn" data-amount="1000">1 000 ₽</button>
+                    <button type="button" class="preset-btn" data-amount="2500">2 500 ₽</button>
+                </div>
+
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="field__error">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn--clay">Сделать пожертвование</button>
+            </form>
+
+            <div class="ledger-lists">
+                <div class="ledger-panel">
+                    <h2 class="aside-title">Последние поступления</h2>
+                    <ul class="ledger-table">
+                        {% for d in recent_donations %}
+                            <li>
+                                <div>
+                                    <strong>{{ d.donor_name }}</strong>
+                                    {% if d.comment %}<span class="ledger-table__sub">{{ d.comment }}</span>{% endif %}
+                                </div>
+                                <span class="ledger-table__sum ledger-table__sum--in">+{{ d.amount|floatformat:0 }} ₽</span>
+                            </li>
+                        {% empty %}
+                            <li class="ledger-table__empty">Пожертвований пока нет.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {% if recent_expenses %}
+                <div class="ledger-panel">
+                    <h2 class="aside-title">Последние расходы</h2>
+                    <ul class="ledger-table">
+                        {% for e in recent_expenses %}
+                            <li>
+                                <div>
+                                    <strong>{{ e.title }}</strong>
+                                    <span class="ledger-table__sub">{{ e.get_category_display }} · {{ e.spent_at|date:"d.m.Y" }}</span>
+                                </div>
+                                <span class="ledger-table__sum ledger-table__sum--out">−{{ e.amount|floatformat:0 }} ₽</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

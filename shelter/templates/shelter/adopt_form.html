@@ -1,0 +1,49 @@
+{% extends 'shelter/base.html' %}
+{% block title %}Анкета опекуна — Найди друга{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Усыновление</p>
+        <h1 class="page-title">Анкета будущего хозяина</h1>
+    </div>
+</section>
+
+<section class="band band--compact">
+    <div class="container split-form">
+        <div class="split-form__aside">
+            <h2 class="aside-title">Как проходит знакомство</h2>
+            <ol class="steps-list">
+                <li>
+                    <strong>Заполнение анкеты</strong>
+                    <p>Расскажите о себе, условиях проживания и опыте — это помогает нам убедиться, что питомцу будет комфортно.</p>
+                </li>
+                <li>
+                    <strong>Звонок куратора</strong>
+                    <p>В течение суток волонтёр свяжется с вами, ответит на вопросы о характере и здоровье животного.</p>
+                </li>
+                <li>
+                    <strong>Встреча в приюте</strong>
+                    <p>Вы познакомитесь лично, прогуляетесь и при взаимной симпатии подпишете договор ответственного содержания.</p>
+                </li>
+            </ol>
+        </div>
+
+        <form method="post" class="editorial-form">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <span class="field__help">{{ field.help_text }}</span>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div class="field__error">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn--forest">Отправить анкету</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
