@@ -1,0 +1,71 @@
+{% extends 'shelter/base.html' %}
+{% block title %}Личный кабинет — Найди друга{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Личный кабинет</p>
+        <div class="page-head__row">
+            <h1 class="page-title">{{ user.get_full_name|default:user.username }}</h1>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                {% if user.is_staff %}
+                    <a href="{% url 'dashboard' %}" class="btn btn--clay btn--sm">Открыть админ-панель</a>
+                {% endif %}
+                <a href="{% url 'adopt_general' %}" class="btn btn--forest btn--sm">Новая заявка</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="band band--compact">
+    <div class="container split-form">
+        <div class="ledger-panel">
+            <h2 class="aside-title">Данные профиля</h2>
+            <dl class="specs">
+                <div class="specs__row"><dt>Логин</dt><dd>{{ user.username }}</dd></div>
+                <div class="specs__row"><dt>Имя</dt><dd>{{ user.get_full_name|default:"—" }}</dd></div>
+                <div class="specs__row"><dt>E-mail</dt><dd>{{ user.email|default:"—" }}</dd></div>
+                <div class="specs__row"><dt>Роль</dt><dd>{% if user.is_staff %}Администратор приюта{% else %}Опекун / Пользователь{% endif %}</dd></div>
+            </dl>
+        </div>
+
+        <div class="ledger-lists">
+            <div class="ledger-panel">
+                <h2 class="aside-title">Мои анкеты на усыновление</h2>
+                <ul class="ledger-table">
+                    {% for app in applications %}
+                        <li>
+                            <div>
+                                <strong><a href="{% url 'pet_detail' app.pet.pk %}">{{ app.pet.name }}</a></strong>
+                                <span class="ledger-table__sub">Подана: {{ app.created_at|date:"d.m.Y H:i" }}</span>
+                                {% if app.admin_note %}
+                                    <span class="ledger-table__sub">Комментарий куратора: {{ app.admin_note }}</span>
+                                {% endif %}
+                            </div>
+                            <span class="status status--{{ app.status }}">{{ app.get_status_display }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="ledger-table__empty">Вы ещё не отправляли анкеты на усыновление.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="ledger-panel">
+                <h2 class="aside-title">Мои пожертвования</h2>
+                <ul class="ledger-table">
+                    {% for d in donations %}
+                        <li>
+                            <div>
+                                <strong>{{ d.created_at|date:"d.m.Y" }}</strong>
+                                {% if d.comment %}<span class="ledger-table__sub">{{ d.comment }}</span>{% endif %}
+                            </div>
+                            <span class="ledger-table__sum ledger-table__sum--in">+{{ d.amount|floatformat:0 }} ₽</span>
+                        </li>
+                    {% empty %}
+                        <li class="ledger-table__empty">История пожертвований пока пуста.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

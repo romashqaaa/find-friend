@@ -38,7 +38,18 @@
                 <a href="{% url 'pet_list' %}" class="site-nav__link {% if current == 'pet_list' or current == 'pet_detail' %}is-active{% endif %}">Питомцы</a>
                 <a href="{% url 'adopt_general' %}" class="site-nav__link {% if current == 'adopt_general' or current == 'adopt_pet' %}is-active{% endif %}">Хочу забрать</a>
                 <a href="{% url 'blog_list' %}" class="site-nav__link {% if current == 'blog_list' or current == 'blog_detail' %}is-active{% endif %}">Журнал</a>
-                <a href="{% url 'donate' %}" class="btn btn--forest btn--sm">Поддержать</a>
+                <a href="{% url 'donate' %}" class="site-nav__link {% if current == 'donate' %}is-active{% endif %}">Помочь</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a href="{% url 'dashboard' %}" class="site-nav__link {% if current == 'dashboard' %}is-active{% endif %}">Админ-панель</a>
+                    {% endif %}
+                    <a href="{% url 'profile' %}" class="btn btn--forest btn--sm">Кабинет</a>
+                    <a href="{% url 'logout' %}" class="site-nav__link">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="site-nav__link {% if current == 'login' %}is-active{% endif %}">Войти</a>
+                    <a href="{% url 'register' %}" class="btn btn--forest btn--sm">Регистрация</a>
+                {% endif %}
             {% endwith %}
         </nav>
     </div>
@@ -74,10 +85,18 @@
             </ul>
         </div>
         <div class="site-footer__col">
-            <p class="site-footer__heading">Управление</p>
+            <p class="site-footer__heading">Аккаунт и управление</p>
             <ul>
-                <li><a href="/admin/">Панель администратора</a></li>
-                <li><a href="{% url 'donate' %}#reports">Прозрачность и отчёты</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'profile' %}">Личный кабинет</a></li>
+                    {% if user.is_staff %}
+                        <li><a href="{% url 'dashboard' %}">Собственная админ-панель</a></li>
+                        <li><a href="/admin/">Django Admin</a></li>
+                    {% endif %}
+                {% else %}
+                    <li><a href="{% url 'login' %}">Вход в личный кабинет</a></li>
+                    <li><a href="{% url 'register' %}">Регистрация</a></li>
+                {% endif %}
             </ul>
         </div>
     </div>

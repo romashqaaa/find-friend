@@ -54,7 +54,7 @@
                     <div class="spotlight-card__media">
                         {% include 'shelter/partials/pet_placeholder.html' with species='default' label='Приют «Найди друга»' %}
                     </div>
-                    <p class="spotlight-card__desc">Добавьте первого подопечного в админ-панели или запустите <code>python manage.py seed_shelter</code>.</p>
+                    <p class="spotlight-card__desc">Запустите <code>python manage.py seed_shelter</code> для добавления тестовых данных.</p>
                 </div>
             {% endif %}
         </aside>
@@ -95,7 +95,7 @@
                     </div>
                 </article>
             {% empty %}
-                <p class="empty-note">Карточки питомцев появятся здесь после добавления в админке.</p>
+                <p class="empty-note">Карточки питомцев появятся здесь после добавления.</p>
             {% endfor %}
         </div>
     </div>

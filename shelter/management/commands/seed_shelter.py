@@ -1,15 +1,51 @@
 from datetime import date
 from decimal import Decimal
+from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
-from shelter.models import BlogPost, Donation, Expense, Pet, RescueStory
+from shelter.models import AdoptionApplication, BlogPost, Donation, Expense, Pet, RescueStory
 
 
 class Command(BaseCommand):
-    help = 'Заполняет базу демонстрационными данными для приюта «Найди друга»'
+    help = 'Заполняет базу тестовыми пользователями, питомцами, заявками, финансами и статьями'
 
     def handle(self, *args, **options):
+        admin_user, _ = User.objects.get_or_create(
+            username='admin',
+            defaults={
+                'email': 'admin@findfriend.ru',
+                'first_name': 'Администратор',
+                'last_name': 'Приюта',
+                'is_staff': True,
+                'is_superuser': True,
+            },
+        )
+        admin_user.set_password('admin123')
+        admin_user.save()
+
+        elena, _ = User.objects.get_or_create(
+            username='elena',
+            defaults={
+                'email': 'elena@example.com',
+                'first_name': 'Елена',
+                'last_name': 'Соколова',
+            },
+        )
+        elena.set_password('User12345!')
+        elena.save()
+
+        ivan, _ = User.objects.get_or_create(
+            username='ivan',
+            defaults={
+                'email': 'ivan@example.com',
+                'first_name': 'Иван',
+                'last_name': 'Морозов',
+            },
+        )
+        ivan.set_password('User12345!')
+        ivan.save()
+
         if Pet.objects.exists():
-            self.stdout.write(self.style.WARNING('Данные уже существуют. Пропуск.'))
+            self.stdout.write(self.style.WARNING('Питомцы уже существуют. Пользователи обновлены.'))
             return
 
         rex = Pet.objects.create(
@@ -65,6 +101,40 @@ class Command(BaseCommand):
             status='adopted',
         )
 
+        # Тестовые заявки на усыновление в БД
+        AdoptionApplication.objects.create(
+            user=elena,
+            pet=murka,
+            full_name='Соколова Елена Викторовна',
+            phone='+7 (914) 555-12-34',
+            email='elena@example.com',
+            housing_conditions='Собственная 2-комнатная квартира, сетки-антикошка на окнах',
+            experience='Ранее 12 лет жила кошка, работаю удалённо, готова уделять много внимания.',
+            status='new',
+        )
+        AdoptionApplication.objects.create(
+            user=ivan,
+            pet=rex,
+            full_name='Морозов Иван Алексеевич',
+            phone='+7 (924) 321-09-87',
+            email='ivan@example.com',
+            housing_conditions='Частный дом с огороженным участком',
+            experience='Есть опыт воспитания крупных собак, рядом лес для ежедневных прогулок.',
+            status='review',
+            admin_note='Созвонились, договорились о знакомстве в приюте на субботу.',
+        )
+        AdoptionApplication.objects.create(
+            user=elena,
+            pet=luna,
+            full_name='Соколова Елена Викторовна',
+            phone='+7 (914) 555-12-34',
+            email='elena@example.com',
+            housing_conditions='Собственная квартира',
+            experience='Успешно прошла собеседование с куратором и забрала Луну домой.',
+            status='approved',
+            admin_note='Договор подписан, Луна дома.',
+        )
+
         RescueStory.objects.create(
             title='Как Луна перестала бояться людей и нашла семью',
             pet=luna,
@@ -95,8 +165,9 @@ class Command(BaseCommand):
         )
 
         Donation.objects.create(
-            donor_name='Анна Смирнова',
-            email='anna@example.com',
+            user=elena,
+            donor_name='Елена Соколова',
+            email='elena@example.com',
             amount=Decimal('2500.00'),
             comment='На корм для подопечных',
         )
@@ -106,7 +177,9 @@ class Command(BaseCommand):
             comment='На лечение Барсика',
         )
         Donation.objects.create(
-            donor_name='Дмитрий К.',
+            user=ivan,
+            donor_name='Иван Морозов',
+            email='ivan@example.com',
             amount=Decimal('1500.00'),
             comment='Ежемесячная помощь приюту',
         )
@@ -148,4 +221,6 @@ class Command(BaseCommand):
             ),
         )
 
-        self.stdout.write(self.style.SUCCESS('Демонстрационные данные успешно добавлены!'))
+        self.stdout.write(self.style.SUCCESS(
+            'Тестовые данные созданы! Логины: admin / admin123 (админ), elena / User12345!, ivan / User12345!'
+        ))

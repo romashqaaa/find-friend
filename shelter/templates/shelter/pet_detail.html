@@ -60,33 +60,4 @@
         </div>
     </div>
 </section>
-
-{% if other_pets %}
-<section class="band band--bordered">
-    <div class="container">
-        <div class="section-head">
-            <h2 class="section-title">Другие подопечные</h2>
-            <a href="{% url 'pet_list' %}" class="link-underlined">Весь каталог →</a>
-        </div>
-        <div class="pet-grid">
-            {% for item in other_pets %}
-                <article class="pet-card">
-                    <a href="{% url 'pet_detail' item.pk %}" class="pet-card__media">
-                        {% if item.photo %}
-                            <img src="{{ item.photo.url }}" alt="{{ item.name }}">
-                        {% else %}
-                            {% include 'shelter/partials/pet_placeholder.html' with species=item.species label=item.get_species_display %}
-                        {% endif %}
-                    </a>
-                    <div class="pet-card__body">
-                        <h3 class="pet-card__name"><a href="{% url 'pet_detail' item.pk %}">{{ item.name }}</a></h3>
-                        <p class="pet-card__meta">{{ item.get_species_display }} · {{ item.age }}</p>
-                        <a href="{% url 'pet_detail' item.pk %}" class="pet-card__link">Открыть анкету</a>
-                    </div>
-                </article>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-{% endif %}
 {% endblock %}

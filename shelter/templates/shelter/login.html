@@ -1,0 +1,35 @@
+{% extends 'shelter/base.html' %}
+{% block title %}Вход — Найди друга{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container container--narrow">
+        <p class="eyebrow">Учётная запись</p>
+        <h1 class="page-title">Вход в личный кабинет</h1>
+    </div>
+</section>
+
+<section class="band band--compact">
+    <div class="container container--narrow">
+        <form method="post" class="editorial-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% if form.non_field_errors %}
+                <div class="field__error" style="margin-bottom: 16px;">{{ form.non_field_errors|striptags }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="field__error">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn--forest">Войти</button>
+                <a href="{% url 'register' %}" class="link-underlined">Нет аккаунта? Зарегистрироваться</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

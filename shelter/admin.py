@@ -26,7 +26,7 @@ class PetAdmin(admin.ModelAdmin):
 
 @admin.register(AdoptionApplication)
 class AdoptionApplicationAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'pet', 'phone', 'email', 'status', 'created_at')
+    list_display = ('full_name', 'user', 'pet', 'phone', 'email', 'status', 'created_at')
     list_filter = ('status', 'pet__species')
     search_fields = ('full_name', 'phone', 'email', 'pet__name')
     actions = ['approve_and_adopt', 'reject_applications']
@@ -59,7 +59,7 @@ class FinanceSummaryMixin:
 
 @admin.register(Donation)
 class DonationAdmin(FinanceSummaryMixin, admin.ModelAdmin):
-    list_display = ('donor_name', 'amount', 'comment', 'is_confirmed', 'created_at')
+    list_display = ('donor_name', 'user', 'amount', 'comment', 'is_confirmed', 'created_at')
     list_filter = ('is_confirmed', 'created_at')
     search_fields = ('donor_name', 'email', 'comment')
 

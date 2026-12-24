@@ -1,0 +1,178 @@
+{% extends 'shelter/base.html' %}
+{% block title %}Админ-панель — Найди друга{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Собственная панель управления</p>
+        <div class="page-head__row">
+            <h1 class="page-title">Админ-панель приюта</h1>
+            <div class="dash-tabs">
+                <a href="?tab=pets" class="btn {% if tab == 'pets' %}btn--forest{% else %}btn--outline{% endif %} btn--sm">Питомцы ({{ pets.count }})</a>
+                <a href="?tab=applications" class="btn {% if tab == 'applications' %}btn--forest{% else %}btn--outline{% endif %} btn--sm">Анкеты ({{ applications.count }})</a>
+                <a href="?tab=finance" class="btn {% if tab == 'finance' %}btn--forest{% else %}btn--outline{% endif %} btn--sm">Финансы</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="band band--compact">
+    <div class="container">
+        {% if tab == 'pets' %}
+            <div class="split-form">
+                <form method="post" enctype="multipart/form-data" class="editorial-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_pet">
+                    <h2 class="aside-title">Добавить питомца</h2>
+                    {% for field in pet_form %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="field__error">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn--forest">Сохранить карточку</button>
+                </form>
+
+                <div class="ledger-panel">
+                    <h2 class="aside-title">Карточки животных</h2>
+                    <div class="table-wrap">
+                        <table class="dash-table">
+                            <thead>
+                                <tr><th>Кличка</th><th>Вид / Возраст</th><th>Статус</th><th>Действия</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for pet in pets %}
+                                    <tr>
+                                        <td><strong>{{ pet.name }}</strong></td>
+                                        <td>{{ pet.get_species_display }} · {{ pet.age }}</td>
+                                        <td>
+                                            <form method="post" class="inline-form">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="update_pet_status">
+                                                <input type="hidden" name="pet_id" value="{{ pet.pk }}">
+                                                <select name="status" onchange="this.form.submit()">
+                                                    {% for val, label in pet_status_choices %}
+                                                        <option value="{{ val }}" {% if pet.status == val %}selected{% endif %}>{{ label }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <form method="post" onsubmit="return confirm('Удалить карточку питомца?');">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="delete_pet">
+                                                <input type="hidden" name="pet_id" value="{{ pet.pk }}">
+                                                <button type="submit" class="btn btn--ghost btn--sm">Удалить</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        {% elif tab == 'applications' %}
+            <div class="ledger-panel">
+                <h2 class="aside-title">Модерация входящих анкет опекунов</h2>
+                <div class="table-wrap">
+                    <table class="dash-table">
+                        <thead>
+                            <tr><th>Кандидат</th><th>Питомец</th><th>Условия и опыт</th><th>Модерация</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ app.full_name }}</strong><br>
+                                        <small>{{ app.phone }}<br>{{ app.email }}</small>
+                                    </td>
+                                    <td><strong>{{ app.pet.name }}</strong><br><small>{{ app.pet.get_status_display }}</small></td>
+                                    <td>
+                                        <small><strong>Жильё:</strong> {{ app.housing_conditions }}<br>
+                                        <strong>Опыт:</strong> {{ app.experience|truncatewords:20 }}</small>
+                                    </td>
+                                    <td>
+                                        <form method="post" class="mod-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="moderate_application">
+                                            <input type="hidden" name="app_id" value="{{ app.pk }}">
+                                            <select name="status">
+                                                {% for val, label in app_status_choices %}
+                                                    <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <input type="text" name="admin_note" value="{{ app.admin_note }}" placeholder="Заметка куратора">
+                                            <button type="submit" class="btn btn--forest btn--sm">Обновить</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4">Анкет пока нет.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        {% elif tab == 'finance' %}
+            <div class="ledger-strip">
+                <div class="ledger-strip__item">
+                    <span class="ledger-strip__label">Собрано</span>
+                    <strong class="ledger-strip__value">{{ total_donations|floatformat:0 }} ₽</strong>
+                </div>
+                <div class="ledger-strip__item">
+                    <span class="ledger-strip__label">Потрачено</span>
+                    <strong class="ledger-strip__value">{{ total_expenses|floatformat:0 }} ₽</strong>
+                </div>
+                <div class="ledger-strip__item ledger-strip__item--accent">
+                    <span class="ledger-strip__label">Баланс</span>
+                    <strong class="ledger-strip__value">{{ balance|floatformat:0 }} ₽</strong>
+                </div>
+            </div>
+
+            <div class="split-form">
+                <form method="post" class="editorial-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_expense">
+                    <h2 class="aside-title">Добавить расход</h2>
+                    {% for field in expense_form %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="field__error">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn--clay">Зафиксировать расход</button>
+                </form>
+
+                <div class="ledger-lists">
+                    <div class="ledger-panel">
+                        <h2 class="aside-title">Пожертвования</h2>
+                        <ul class="ledger-table">
+                            {% for d in donations %}
+                                <li>
+                                    <div><strong>{{ d.donor_name }}</strong><span class="ledger-table__sub">{{ d.comment }}</span></div>
+                                    <span class="ledger-table__sum ledger-table__sum--in">+{{ d.amount|floatformat:0 }} ₽</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="ledger-panel">
+                        <h2 class="aside-title">Расходы</h2>
+                        <ul class="ledger-table">
+                            {% for e in expenses %}
+                                <li>
+                                    <div><strong>{{ e.title }}</strong><span class="ledger-table__sub">{{ e.get_category_display }} · {{ e.spent_at|date:"d.m.Y" }}</span></div>
+                                    <span class="ledger-table__sum ledger-table__sum--out">−{{ e.amount|floatformat:0 }} ₽</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
